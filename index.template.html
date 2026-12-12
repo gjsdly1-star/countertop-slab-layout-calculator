@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Countertop Slab Layout Calculator — how many slabs, and what the job costs</title>
+<meta name="description" content="Free countertop slab layout calculator: nest every piece on 126×63 in slabs with kerf and rotation, see the offcut left on each sheet, the yield, and the job's cost, break-even and price at your margin. No account.">
+<meta property="og:title" content="Countertop Slab Layout Calculator">
+<meta property="og:description" content="Nest the pieces on real slabs, see the offcut, and price the job: cost, break-even and a price at your margin.">
+<meta property="og:type" content="website">
+<style>
+:root{
+  --ink:#1b1917; --mid:#5d5751; --line:#e2ddd6; --bg:#faf8f5; --paper:#fff;
+  --stone:#8c8378; --accent:#1f5f4a; --accent-soft:#eaf2ee; --warn:#8a4b13; --warn-bg:#fdf3e7;
+  --radius:10px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+header{border-bottom:1px solid var(--line);background:var(--paper)}
+.wrap{max-width:1060px;margin:0 auto;padding:0 20px}
+header .wrap{padding:22px 20px 18px}
+h1{font-size:1.65rem;line-height:1.25;margin:0 0 6px;letter-spacing:-.01em}
+header p{margin:0;color:var(--mid);max-width:62ch}
+main{padding:26px 0 40px}
+h2{font-size:1.05rem;margin:28px 0 10px;letter-spacing:.01em;text-transform:uppercase;color:var(--mid)}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+.grades{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px;margin:6px 0 16px}
+.grade{display:flex;flex-direction:column;gap:1px;text-align:left;padding:9px 10px;border:1px solid var(--line);
+  border-radius:8px;background:var(--paper);cursor:pointer;font:inherit;color:var(--ink)}
+.grade:hover{border-color:var(--stone)}
+.grade.on{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
+.g-stone{font-weight:600;font-size:.92rem}
+.g-tier{font-size:.78rem;color:var(--mid)}
+.g-price{font-size:.78rem;color:var(--accent);font-variant-numeric:tabular-nums}
+.slabline{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;margin-bottom:6px}
+label.field{display:flex;flex-direction:column;gap:3px;font-size:.78rem;color:var(--mid)}
+input,select{font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--line);
+  border-radius:6px;padding:7px 8px;min-width:0}
+input:focus,select:focus{outline:2px solid var(--accent-soft);border-color:var(--accent)}
+label.field input{width:88px}
+.pieces{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+.piece{display:grid;grid-template-columns:minmax(120px,1.6fr) 74px 14px 74px 62px minmax(120px,1fr) minmax(126px,1fr) 30px;
+  gap:7px;align-items:center}
+.piece .p-x{color:var(--mid);text-align:center}
+.p-name{width:100%}
+.p-dim{align-items:flex-start}
+.p-dim span,.p-qty span{font-size:.7rem;color:var(--mid);text-transform:uppercase;letter-spacing:.04em}
+.p-dim input,.p-qty input{width:100%}
+.p-qty{display:flex;flex-direction:column;gap:3px}
+.p-edge,.p-wf{width:100%;font-size:.9rem}
+.p-del{border:1px solid var(--line);background:var(--paper);border-radius:6px;height:34px;cursor:pointer;color:var(--mid);font-size:1rem;line-height:1}
+.p-del:hover{border-color:var(--warn);color:var(--warn)}
+.rowbtns{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+button.act{border:1px solid var(--accent);background:var(--accent);color:#fff;border-radius:8px;
+  padding:8px 14px;font:inherit;cursor:pointer}
+button.ghost{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:8px;
+  padding:8px 14px;font:inherit;cursor:pointer}
+button.ghost:hover{border-color:var(--stone)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.stat{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:11px 13px;display:flex;flex-direction:column;gap:2px}
+.stat .big{font-size:1.18rem;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.stat .small{font-size:.76rem;color:var(--mid);line-height:1.35}
+.profit{margin:12px 0 0;color:var(--mid);font-size:.92rem}
+.profit strong{color:var(--accent)}
+.slabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+figure.slab{margin:0;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:12px}
+figure.slab svg{width:100%;height:auto;display:block;background:#f3f0ec;border-radius:6px}
+.sheet{fill:#f3f0ec;stroke:#d8d1c8;stroke-width:.8}
+.pc{fill:#dfe9e3;stroke:#1f5f4a;stroke-width:.9}
+.pc.leg{fill:#efe6da;stroke:#8c6b3f}
+.pc.rot{stroke-dasharray:3 2}
+figure.slab text{font-size:5px;fill:#27302c;text-anchor:middle;dominant-baseline:middle}
+figcaption{font-size:.78rem;color:var(--mid);margin-top:8px}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+table th,table td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left}
+table td{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+table thead th{font-size:.76rem;text-transform:uppercase;letter-spacing:.04em;color:var(--mid);font-weight:600}
+table thead th:not(:first-child){text-align:right}
+table tr.total th,table tr.total td{font-weight:600;border-bottom:none;padding-top:10px}
+table.compare tr.on th,table.compare tr.on td{background:var(--accent-soft)}
+.fine{font-size:.8rem;color:var(--mid);margin:10px 0 0}
+.warn{margin:8px 0 0;padding:9px 12px;background:var(--warn-bg);border-left:3px solid var(--warn);
+  border-radius:4px;font-size:.87rem;color:#5e3a13}
+.err{color:var(--warn)}
+footer{padding:26px 0 40px;color:var(--mid);font-size:.89rem}
+footer a{color:var(--accent)}
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:6px 18px;margin:8px 0 14px;padding:0;list-style:none}
+.tools a{color:var(--ink);text-decoration:none;border-bottom:1px dotted var(--stone)}
+.tools a:hover{color:var(--accent);border-bottom-color:var(--accent)}
+.cta{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+.cta a{display:inline-block;padding:9px 15px;border-radius:8px;text-decoration:none;font-size:.92rem}
+.cta .pro{background:var(--accent);color:#fff}
+.cta .kit{border:1px solid var(--line);color:var(--ink);background:var(--paper)}
+table th{white-space:normal}
+.tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media (max-width:720px){
+  .wrap{padding:0 14px}
+  .piece{grid-template-columns:1fr 14px 1fr 62px 32px;row-gap:8px}
+  .piece .p-name{grid-area:1/1/2/6}
+  .piece>.p-dim:nth-of-type(1){grid-area:2/1/3/2}
+  .piece .p-x{grid-area:2/2/3/3}
+  .piece>.p-dim:nth-of-type(2){grid-area:2/3/3/4}
+  .piece>.p-qty{grid-area:2/4/3/5}
+  .p-del{grid-area:2/5/3/6;align-self:end}
+  .p-edge{grid-area:3/1/4/4}
+  .p-wf{grid-area:3/4/4/6}
+  table{font-size:.84rem}
+  table th,table td{padding:6px 5px}
+  .stat .big{font-size:1.06rem}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Countertop slab layout calculator</h1>
+    <p>Put the pieces of a job on real stone slabs: kerf, rotation, more than one sheet. You get the slab
+    count, the offcut left on each sheet, the yield — and the job priced down to the break-even. Free, no account.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="panel" aria-labelledby="job-h">
+    <h2 id="job-h">The stone</h2>
+    <div class="grades" id="grades" role="group" aria-label="Material grade"></div>
+    <div class="slabline">
+      <label class="field">Slab width (in)<input id="slabW" type="number" min="24" max="200" step="1"></label>
+      <label class="field">Slab depth (in)<input id="slabH" type="number" min="24" max="200" step="1"></label>
+      <label class="field">Kerf (in)<input id="kerf" type="number" min="0" max="1" step="0.05"></label>
+      <label class="field">Edge profile
+        <select id="edgeProfile">
+          <option value="eased">Eased / flat</option>
+          <option value="half-bullnose">Half bullnose</option>
+          <option value="full-bullnose">Full bullnose</option>
+          <option value="bevel">Bevel</option>
+          <option value="ogee">Ogee</option>
+          <option value="mitered">Mitered waterfall</option>
+        </select>
+      </label>
+      <label class="field">Sink mount
+        <select id="sinkMount">
+          <option value="topmount">Top-mount / drop-in</option>
+          <option value="undermount">Undermount</option>
+          <option value="farmhouse">Farmhouse / apron</option>
+          <option value="integrated">Integrated</option>
+        </select>
+      </label>
+      <label class="field">Sinks<input id="sinks" type="number" min="0" max="6" step="1"></label>
+      <label class="field">Cooktops<input id="cooktops" type="number" min="0" max="4" step="1"></label>
+      <label class="field">Labour hours<input id="labourHours" type="number" min="0" max="80" step="0.5"></label>
+      <label class="field">Delivery ($)<input id="delivery" type="number" min="0" max="5000" step="5"></label>
+    </div>
+
+    <h2 style="margin-top:22px">The pieces</h2>
+    <div class="pieces" id="pieces"></div>
+    <div class="rowbtns">
+      <button type="button" class="act" id="add-piece">Add a piece</button>
+      <button type="button" class="ghost" id="example">Load the example kitchen</button>
+    </div>
+  </section>
+
+  <section id="warnings" aria-live="polite"></section>
+  <section id="summary" style="margin-top:18px"></section>
+  <section id="nest"></section>
+  <section id="lines"></section>
+  <section id="compare"></section>
+
+  <section>
+    <h2>What the numbers mean</h2>
+    <p class="fine">A slab is not the top: a 126 × 63 in sheet is 55.1 sqft, and a 55 sqft job can still need two
+    of them because of the shape. The nest decides how many you buy; the waste allowance on the grade then
+    decides whether that nest survives the saw. Yield is the placed area over the slab area ordered — under 55%
+    on a two-slab job usually means re-nesting before the order goes out.</p>
+    <p class="fine">The price is not a guess at a competitor's: it is the cost (material at your grade's wholesale
+    rate, consumables, labour, edge, cut-outs, delivery, overhead) divided by what card fees and the margin leave,
+    then rounded up to the next $5. Break-even is the same cost at zero margin.</p>
+  </section>
+</main>
+
+<footer class="wrap">
+  <h2>Free calculators for the same job</h2>
+  <ul class="tools">
+    <li><a href="https://slabquote.pages.dev/kitchen-countertop-cost-calculator">Kitchen countertop cost — L, U and island</a></li>
+    <li><a href="https://slabquote.pages.dev/slab-layout-calculator">Slab layout — piece-by-piece nest</a></li>
+    <li><a href="https://slabquote.pages.dev/remnant-slab-calculator">Remnant slabs — what an offcut saves</a></li>
+    <li><a href="https://slabquote.pages.dev/stone-material-cost-calculator">Stone material cost by grade</a></li>
+    <li><a href="https://slabquote.pages.dev/cutout-and-edge-calculator">Cut-outs and edge footage</a></li>
+    <li><a href="https://slabquote.pages.dev/backsplash-and-seam-calculator">Backsplash and seams</a></li>
+    <li><a href="https://slabquote.pages.dev/edge-and-sink-cost-calculator">Edge profile and sink mount cost</a></li>
+    <li><a href="https://slabquote.pages.dev/waterfall-edge-cost-calculator">Waterfall end cost</a></li>
+    <li><a href="https://slabquote.pages.dev/quartz-vs-granite-cost-calculator">Quartz vs granite</a></li>
+  </ul>
+  <div class="cta">
+    <a class="pro" href="https://gjsdly.gumroad.com/l/slabquote-pro">SlabQuote Studio — price book, remnants, proposals ($29/mo)</a>
+    <a class="kit" href="https://gjsdly.gumroad.com/l/slabquote-countertop-margin-kit">Margin, remnant &amp; seam cheat sheet — $0</a>
+  </div>
+  <p class="fine" style="margin-top:16px">MIT-licensed code. The layout and quote engine here is the one behind
+  <a href="https://slabquote.pages.dev/">SlabQuote</a>. Prices are 2026 US wholesale presets — set your own slab
+  cost in the studio's price book.</p>
+</footer>
+
+<!--ENGINE-->
+<!--APP-->
+</body>
+</html>
