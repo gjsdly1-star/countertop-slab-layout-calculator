@@ -360,7 +360,7 @@ class TestPage(unittest.TestCase):
                     "https://slabquote.pages.dev/waterfall-edge-cost-calculator",
                     "https://slabquote.pages.dev/quartz-vs-granite-cost-calculator",
                     "https://gjsdly.gumroad.com/l/slabquote-pro",
-                    "https://gjsdly.gumroad.com/l/slabquote-countertop-margin-kit"):
+                    "https://slabquote.pages.dev/free/"):
             self.assertIn(url, self.page)
 
     def test_no_placeholders_left(self):
